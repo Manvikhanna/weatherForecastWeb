@@ -1,66 +1,321 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+// 'use client';
+
+// import { useEffect, useState } from 'react';
+// import CurrentWeather from '../components/currentWeather/currentWeather';
+// import ErrorMessage from '../components/errorMessage/errorMessage';
+// import Forecast from '../components/forecast/forecast';
+// import Loader from '../components/loader/loader';
+// import SearchBar from '../components/searchBar/searchBar';
+// import UnitToggle from '../components/unitToggles/unitToggles';
+
+// import useDebounce from '../hooks/useDebounce';
+// import { useGeolocation } from '../hooks/useGeolocation';
+// import { useWeather } from '../hooks/useWeather';
+
+// export default function Home() {
+//   const [city, setCity] = useState('');
+//   const [unit, setUnit] = useState('metric');
+//   const [autoError, setAutoError] = useState(null);
+
+//   const debouncedCity = useDebounce(city);
+
+//   const { data, forecast, loading, error, fetchWeather, fetchWeatherByLocation } = useWeather();
+//   const { coords, error: geoError, loading: geoLoading, getLocation } = useGeolocation();
+
+//   /* ───────── Fetch weather by city ───────── */
+//   useEffect(() => {
+//     if (debouncedCity.length >= 2) {
+//       fetchWeather(debouncedCity, unit);
+//     }
+//   }, [debouncedCity, unit]);
+
+//   /* ───────── Load unit from localStorage ───────── */
+//   useEffect(() => {
+//     const savedUnit = localStorage.getItem('unit');
+//     if (savedUnit === 'metric' || savedUnit === 'imperial') {
+//       setUnit(savedUnit);
+//     }
+//   }, []);
+
+//   /* ───────── Fetch weather by location ───────── */
+//   useEffect(() => {
+//     if (coords.lat && coords.lon) {
+//       fetchWeatherByLocation(coords.lat, coords.lon, unit);
+//     }
+//   }, [coords, unit]);
+
+//   /* ───────── Auto-hide error after 3.5 sec ───────── */
+//   useEffect(() => {
+//     if (error || geoError) {
+//       setAutoError(error || geoError);
+
+//       const timer = setTimeout(() => {
+//         setAutoError(null);
+//       }, 3500);
+
+//       return () => clearTimeout(timer);
+//     }
+//   }, [error, geoError]);
+
+//   const showEmptyState =
+//     !data && (!forecast || forecast.length === 0) && !loading && !geoLoading && !autoError;
+
+//   return (
+//     <>
+//       {/* ───────── Hero Section ───────── */}
+//       <section className='hero'>
+//         <div className='heroBadgeWrapper'>
+//           <span className='heroBadge'>
+//             <span className='badgePulse'></span>
+//             Live weather, anywhere
+//           </span>
+//         </div>
+
+//         <h1 className='heroTitle'>
+//           Check the forecast
+//           <span className='heroTitleAccent'> in seconds.</span>
+//         </h1>
+
+//         <p className='heroSubtitle'>
+//           Type a city or use your location to see current conditions and a 5-day outlook with one
+//           search.
+//         </p>
+//       </section>
+
+//       {/* ───────── Search Section ───────── */}
+//       <div className='searchSection'>
+//         <SearchBar value={city} onChange={setCity} onSearch={() => fetchWeather(city, unit)} />
+
+//         <div className='controlsRow'>
+//           <UnitToggle unit={unit} setUnit={setUnit} />
+
+//           <button
+//             className='geoButton'
+//             onClick={() => {
+//               setCity('');
+//               getLocation();
+//             }}
+//             disabled={geoLoading}>
+//             <svg
+//               className='geoIcon'
+//               width='16'
+//               height='16'
+//               viewBox='0 0 24 24'
+//               fill='none'
+//               stroke='currentColor'
+//               strokeWidth='2.5'
+//               strokeLinecap='round'
+//               strokeLinejoin='round'>
+//               <path d='M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z'></path>
+//               <circle cx='12' cy='10' r='3'></circle>
+//             </svg>
+//             {geoLoading ? 'Locating...' : 'Use My Location'}
+//           </button>
+//         </div>
+//       </div>
+
+//       {/* ───────── Empty State ───────── */}
+//       {showEmptyState && (
+//         <section className='emptyState'>
+//           <div className='emptyIconWrapper'>
+//             <div className='emptyIcon'>
+//               <svg
+//                 width='48'
+//                 height='48'
+//                 viewBox='0 0 24 24'
+//                 fill='none'
+//                 stroke='currentColor'
+//                 strokeWidth='1.5'
+//                 strokeLinecap='round'
+//                 strokeLinejoin='round'>
+//                 <path d='M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'></path>
+//               </svg>
+//             </div>
+//           </div>
+
+//           <h2 className='emptyTitle'>Start with a city or your current location</h2>
+//           <p className='emptyText'>
+//             Try searching for a place like <span className='emptyHighlight'>London</span>,{' '}
+//             <span className='emptyHighlight'>Tokyo</span>, or{' '}
+//             <span className='emptyHighlight'>New York</span>— or tap the location button to see what
+//             the weather looks like around you.
+//           </p>
+//         </section>
+//       )}
+
+//       {/* ───────── Loader & Error ───────── */}
+//       {(loading || geoLoading) && <Loader />}
+//       {autoError && <ErrorMessage message={autoError} />}
+
+//       {/* ───────── Weather Content ───────── */}
+//       <div className='weatherContent'>
+//         <CurrentWeather data={data} />
+//         <Forecast forecast={forecast} />
+//       </div>
+//     </>
+//   );
+// }
+
+'use client';
+
+import { useEffect, useState } from 'react';
+
+import CurrentWeather from '../components/currentWeather/currentWeather';
+import ErrorMessage from '../components/errorMessage/errorMessage';
+import Forecast from '../components/forecast/forecast';
+import Loader from '../components/loader/loader';
+import SearchBar from '../components/searchBar/searchBar';
+import UnitToggle from '../components/unitToggles/unitToggles';
+import RecentSearches from '../components/recentSearches/recentSearches';
+
+import useDebounce from '../hooks/useDebounce';
+import { useGeolocation } from '../hooks/useGeolocation';
+import { useWeather } from '../hooks/useWeather';
 
 export default function Home() {
+  const [city, setCity] = useState('');
+  const [unit, setUnit] = useState('metric');
+  const [autoError, setAutoError] = useState(null);
+  const [recentSearches, setRecentSearches] = useState([]);
+
+  const debouncedCity = useDebounce(city);
+
+  const { data, forecast, loading, error, fetchWeather, fetchWeatherByLocation } = useWeather();
+
+  const { coords, error: geoError, loading: geoLoading, getLocation } = useGeolocation();
+
+  /* ───────── Load recent searches ───────── */
+  useEffect(() => {
+    const stored = JSON.parse(localStorage.getItem('recentSearches')) || [];
+    setRecentSearches(stored);
+  }, []);
+
+  /* ───────── Fetch weather by city ───────── */
+  useEffect(() => {
+    if (debouncedCity.length >= 2) {
+      fetchWeather(debouncedCity, unit);
+    }
+  }, [debouncedCity, unit]);
+
+  /* ───────── Load unit from localStorage ───────── */
+  useEffect(() => {
+    const savedUnit = localStorage.getItem('unit');
+    if (savedUnit === 'metric' || savedUnit === 'imperial') {
+      setUnit(savedUnit);
+    }
+  }, []);
+
+  /* ───────── Fetch weather by location ───────── */
+  useEffect(() => {
+    if (coords.lat && coords.lon) {
+      fetchWeatherByLocation(coords.lat, coords.lon, unit);
+    }
+  }, [coords, unit]);
+
+  /* ───────── Save recent search ───────── */
+  useEffect(() => {
+    if (data?.name) {
+      setRecentSearches((prev) => {
+        const updated = [data.name, ...prev.filter((city) => city !== data.name)].slice(0, 5);
+
+        localStorage.setItem('recentSearches', JSON.stringify(updated));
+        return updated;
+      });
+    }
+  }, [data]);
+
+  /* ───────── Auto-hide error after 3.5 sec ───────── */
+  useEffect(() => {
+    if (error || geoError) {
+      setAutoError(error || geoError);
+
+      const timer = setTimeout(() => {
+        setAutoError(null);
+      }, 3500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [error, geoError]);
+
+  const handleRecentSelect = (city) => {
+    setCity(city);
+    fetchWeather(city, unit);
+  };
+
+  const clearRecentSearches = () => {
+    localStorage.removeItem('recentSearches');
+    setRecentSearches([]);
+  };
+
+  const showEmptyState =
+    !data && (!forecast || forecast.length === 0) && !loading && !geoLoading && !autoError;
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      {/* ───────── Hero Section ───────── */}
+      <section className='hero'>
+        <div className='heroBadgeWrapper'>
+          <span className='heroBadge'>
+            <span className='badgePulse'></span>
+            Live weather, anywhere
+          </span>
+        </div>
+
+        <h1 className='heroTitle'>
+          Check the forecast
+          <span className='heroTitleAccent'> in seconds.</span>
+        </h1>
+
+        <p className='heroSubtitle'>
+          Type a city or use your location to see current conditions and a 5-day outlook.
+        </p>
+      </section>
+
+      {/* ───────── Search Section ───────── */}
+      <div className='searchSection'>
+        <SearchBar value={city} onChange={setCity} onSearch={() => fetchWeather(city, unit)} />
+
+        <RecentSearches
+          searches={recentSearches}
+          onSelect={handleRecentSelect}
+          onClear={clearRecentSearches}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+        <div className='controlsRow'>
+          <UnitToggle unit={unit} setUnit={setUnit} />
+
+          <button
+            className='geoButton'
+            onClick={() => {
+              setCity('');
+              getLocation();
+            }}
+            disabled={geoLoading}>
+            {geoLoading ? 'Locating...' : 'Use My Location'}
+          </button>
+        </div>
+      </div>
+
+      {/* ───────── Empty State ───────── */}
+      {showEmptyState && (
+        <section className='emptyState'>
+          <h2 className='emptyTitle'>Start with a city or your current location</h2>
+          <p className='emptyText'>
+            Try searching for <strong>London</strong>, <strong>Tokyo</strong>, or{' '}
+            <strong>New York</strong>.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </section>
+      )}
+
+      {/* ───────── Loader & Error ───────── */}
+      {(loading || geoLoading) && <Loader />}
+      {autoError && <ErrorMessage message={autoError} />}
+
+      {/* ───────── Weather Content ───────── */}
+      <div className='weatherContent'>
+        <CurrentWeather data={data} />
+        <Forecast forecast={forecast} />
+      </div>
+    </>
   );
 }
